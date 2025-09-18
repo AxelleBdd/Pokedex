@@ -3,36 +3,59 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io"
+	"log"
 	"os"
 )
 
+type Pokedex struct {
+	Pokemon []Pokemon `json:"pokemon"`
+}
+
 type Pokemon struct {
+	Number            string               `json:"num"`
+	Name              string               `json:"name"`
+	Image             string               `json:"img"`
+	Height            string               `json:"height"`
+	Weight            string               `json:"weight"`
+	Type              []string             `json:"type"`
+	Weaknesses        []string             `json:"weaknesses"`
+	PreviousEvolution []Previous_evolution `json:"prev_evolution"`
+	NextEvolution     []Next_evolution     `json:"next_evolution"`
+}
+
+type Next_evolution struct {
 	Number string `json:"num"`
 	Name   string `json:"name"`
-	Image  string `json:"img"`
-	Height string `json:"height"`
-	Weight string `json:"weight"`
-	// Type               string  `json:"type"`
-	// Weakness           string  `json:"weaknesses"`
-	// Previous_evolution string  `json:"prev_evolution"`
-	// Next_evolution     string  `json:"next_evolution"`
+}
+
+type Previous_evolution struct {
+	Number string `json:"num"`
+	Name   string `json:"name"`
 }
 
 func main() {
 	//Open json file
-	jsonFile, err := os.Open("pokedex.json")
+	data, err := os.ReadFile("pokedex.json")
 	if err != nil {
-		fmt.Println(err)
+		log.Fatal(err)
 	}
-	fmt.Println("Successfully open pokedex.json")
-	defer jsonFile.Close()
 
-	byteValue, _ := io.ReadAll(jsonFile)
-	var pokemons Pokemon
-	err = json.Unmarshal(byteValue, &pokemons)
+	//Parse json data
+	var pokedex Pokedex
+	err = json.Unmarshal(data, &pokedex)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("%+v\n", pokemons)
+
+	//Display 10 first pokemon infos
+	for i := range 10 {
+		fmt.Println("Number :", pokedex.Pokemon[i].Number)
+		fmt.Println("Name :", pokedex.Pokemon[i].Name)
+		fmt.Println("Types :", pokedex.Pokemon[i].Type)
+		fmt.Println("Height :", pokedex.Pokemon[i].Height)
+		fmt.Println("Weight :", pokedex.Pokemon[i].Weight)
+		fmt.Println("Weaknesses :", pokedex.Pokemon[i].Weaknesses)
+		fmt.Println("Previous evolution :", pokedex.Pokemon[i].PreviousEvolution)
+		fmt.Println("Next evolution :", pokedex.Pokemon[i].NextEvolution)
+	}
 }
